@@ -60,7 +60,8 @@ public final class MainActivity extends Activity {
     private int mode;
 
     // Header
-    private TextView modeButton, ageText;
+    private ImageView modeButton;
+    private TextView ageText;
     private View statusDot;
     private GradientDrawable statusDrawable;
     private ObjectAnimator pulse;
@@ -71,12 +72,13 @@ public final class MainActivity extends Activity {
     private boolean listToBs = true;
     private float listRotation;
     private EditText listInput, manualListInput;
-    private TextView listLabel, listBadge;
+    private TextView listBadge;
     private final TextView[] cardRate = new TextView[Rates.COUNT];
     private final TextView[] cardResult = new TextView[Rates.COUNT];
     private final TextView[] cardBadge = new TextView[Rates.COUNT];
+    private final ImageView[] cardCopy = new ImageView[Rates.COUNT];
     private final double[] cardValue = new double[Rates.COUNT];
-    private final Runnable[] badgeReset = new Runnable[Rates.COUNT];
+    private final Runnable[] copyReset = new Runnable[Rates.COUNT];
 
     // Modo Pestañas (se construye de forma diferida)
     private ScrollView tabsView;
@@ -213,9 +215,9 @@ public final class MainActivity extends Activity {
         LinearLayout h = ui.row();
         h.setPadding(ui.dp(16), ui.dp(10), ui.dp(10), ui.dp(10));
 
-        TextView logo = ui.text("$", 17, Ui.GREEN, Ui.BOLD);
-        logo.setGravity(Gravity.CENTER);
-        logo.setBackground(ui.rounded(Ui.alpha(Ui.GREEN, 0x22), 10, Ui.alpha(Ui.GREEN, 0x44), 1));
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_launcher_round);
+        logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         h.addView(logo, Ui.lp(ui.dp(32), ui.dp(32)));
 
         TextView title = ui.text("Tasas", 22, Ui.TEXT, Ui.BOLD);
@@ -223,13 +225,12 @@ public final class MainActivity extends Activity {
         tlp.leftMargin = ui.dp(10);
         h.addView(title, tlp);
 
-        modeButton = ui.pill("Ir a Pestañas", 12, 999, Ui.SURFACE);
-        modeButton.setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8));
+        modeButton = ui.iconPill(R.drawable.ic_tabs, "Cambiar a modo Pestañas");
         modeButton.setOnClickListener(v -> {
             tick(v);
             showMode(mode == MODE_LIST ? MODE_TABS : MODE_LIST, true);
         });
-        h.addView(modeButton, Ui.lp(WRAP, WRAP));
+        h.addView(modeButton, Ui.lp(ui.dp(46), ui.dp(32)));
 
         LinearLayout status = ui.row();
         status.setPadding(ui.dp(10), ui.dp(8), ui.dp(6), ui.dp(8));
@@ -259,11 +260,10 @@ public final class MainActivity extends Activity {
         // Tarjeta de entrada
         LinearLayout in = ui.vertical();
         in.setBackground(ui.card());
-        in.setPadding(ui.dp(18), ui.dp(16), ui.dp(18), ui.dp(24));
-        listLabel = ui.text("Monto en Divisas", 13, Ui.TEXT2, Ui.MEDIUM);
-        in.addView(listLabel);
+        in.setPadding(ui.dp(18), ui.dp(12), ui.dp(18), ui.dp(20));
         LinearLayout inRow = ui.row();
         listInput = ui.amountInput(36, true);
+        listInput.setContentDescription("Monto en Divisas");
         listInput.setText("5");
         listInput.setSelection(listInput.length());
         listInput.addTextChangedListener(watcher(this::recalcList));
@@ -271,9 +271,7 @@ public final class MainActivity extends Activity {
         listBadge = ui.badge("DIVISAS");
         listBadge.setTextSize(11);
         inRow.addView(listBadge);
-        LinearLayout.LayoutParams irp = Ui.lp(MATCH, WRAP);
-        irp.topMargin = ui.dp(10);
-        in.addView(inRow, irp);
+        in.addView(inRow, Ui.lp(MATCH, WRAP));
         c.addView(in, Ui.lp(MATCH, WRAP));
 
         // Botón flotante de intercambio, superpuesto entre la entrada y las tarjetas
@@ -296,7 +294,7 @@ public final class MainActivity extends Activity {
         int[] amounts = {1, 5, 10, 20, 50, 100};
         for (int a : amounts) {
             final String value = Integer.toString(a);
-            TextView chip = ui.pill(value, 14, 12, Ui.CARD);
+            TextView chip = ui.pill(value, 14, 12, Ui.CHIP_BG, Ui.CHIP_BORDER);
             chip.setFontFeatureSettings("tnum");
             chip.setOnClickListener(v -> {
                 tick(v);
@@ -313,8 +311,6 @@ public final class MainActivity extends Activity {
         chp.leftMargin = -ui.dp(3);
         chp.rightMargin = -ui.dp(3);
         c.addView(chips, chp);
-
-        c.addView(footer("Toca una tarjeta para copiar · BCV y Euro: DolarAPI · Binance P2P: CriptoYa"));
         return c;
     }
 
@@ -334,11 +330,12 @@ public final class MainActivity extends Activity {
         card.addView(bar, Ui.lp(ui.dp(4), MATCH));
 
         FrameLayout iconWrap = new FrameLayout(this);
-        iconWrap.setBackground(ui.oval(Ui.alpha(accent, 0x24)));
+        if (Ui.ICON_BG[k]) iconWrap.setBackground(ui.oval(Ui.alpha(accent, 0x24)));
         ImageView icon = new ImageView(this);
         icon.setImageResource(Ui.ICONS[k]);
-        icon.setImageTintList(ColorStateList.valueOf(accent));
-        iconWrap.addView(icon, new FrameLayout.LayoutParams(ui.dp(22), ui.dp(22), Gravity.CENTER));
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int iconSize = ui.dp(Ui.ICON_DP[k]);
+        iconWrap.addView(icon, new FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER));
         LinearLayout.LayoutParams ip = Ui.lp(ui.dp(40), ui.dp(40));
         ip.leftMargin = ui.dp(12);
         card.addView(iconWrap, ip);
@@ -347,16 +344,22 @@ public final class MainActivity extends Activity {
         texts.addView(ui.text(Ui.NAMES[k], 15, Ui.TEXT, Ui.MEDIUM));
         if (k == Rates.MANUAL) {
             LinearLayout r = ui.row();
-            r.addView(ui.text("Tasa:", 12, Ui.TEXT2, Ui.MEDIUM));
             manualListInput = ui.amountInput(13, false);
+            manualListInput.setContentDescription("Tasa manual");
             manualListInput.setBackground(ui.rounded(Ui.SURFACE, 8, Ui.BORDER, 1));
             manualListInput.setPadding(ui.dp(8), ui.dp(4), ui.dp(8), ui.dp(4));
             manualListInput.setMinWidth(ui.dp(72));
             manualListInput.setText(RateFormatter.editable(rates.get(Rates.MANUAL)));
             manualListInput.addTextChangedListener(watcher(() -> onManualEdited(manualListInput)));
-            LinearLayout.LayoutParams mp = Ui.lp(WRAP, WRAP);
-            mp.leftMargin = ui.dp(6);
-            r.addView(manualListInput, mp);
+            r.addView(manualListInput, Ui.lp(WRAP, WRAP));
+            ImageView pencil = ui.icon(R.drawable.ic_edit, Ui.TEXT2);
+            pencil.setContentDescription("Editar tasa manual");
+            pencil.setOnClickListener(v -> editManual());
+            // Ícono de 13dp con área táctil de 25dp.
+            pencil.setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6));
+            LinearLayout.LayoutParams pp = Ui.lp(ui.dp(25), ui.dp(25));
+            pp.leftMargin = ui.dp(1);
+            r.addView(pencil, pp);
             LinearLayout.LayoutParams rp = Ui.lp(WRAP, WRAP);
             rp.topMargin = ui.dp(6);
             texts.addView(r, rp);
@@ -376,11 +379,19 @@ public final class MainActivity extends Activity {
         cardResult[k] = ui.money(21);
         cardResult[k].setGravity(Gravity.END);
         right.addView(cardResult[k], Ui.lp(WRAP, WRAP));
+        LinearLayout meta = ui.row();
+        cardCopy[k] = ui.icon(R.drawable.ic_copy, Ui.ICON_MUTED);
+        cardCopy[k].setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        meta.addView(cardCopy[k], Ui.lp(ui.dp(12), ui.dp(12)));
         cardBadge[k] = ui.badge("BS");
+        ui.accentBadge(cardBadge[k], accent);
         LinearLayout.LayoutParams bp = Ui.lp(WRAP, WRAP);
-        bp.topMargin = ui.dp(6);
-        bp.gravity = Gravity.END;
-        right.addView(cardBadge[k], bp);
+        bp.leftMargin = ui.dp(6);
+        meta.addView(cardBadge[k], bp);
+        LinearLayout.LayoutParams mlp = Ui.lp(WRAP, WRAP);
+        mlp.topMargin = ui.dp(6);
+        mlp.gravity = Gravity.END;
+        right.addView(meta, mlp);
         LinearLayout.LayoutParams rlp = Ui.lp(WRAP, WRAP);
         rlp.leftMargin = ui.dp(8);
         card.addView(right, rlp);
@@ -474,8 +485,6 @@ public final class MainActivity extends Activity {
         }));
         bottomBadge = ui.badge("BS");
         c.addView(convCard("Recibes", bottomInput, bottomBadge, false), Ui.lp(MATCH, WRAP));
-
-        c.addView(footer("Edita cualquiera de los dos campos · El cálculo es instantáneo"));
         return c;
     }
 
@@ -494,14 +503,6 @@ public final class MainActivity extends Activity {
         return card;
     }
 
-    private TextView footer(String s) {
-        TextView f = ui.text(s, 11, 0xFF5A5A5F, Ui.MEDIUM);
-        f.setGravity(Gravity.CENTER);
-        f.setLineSpacing(ui.dp(2), 1f);
-        f.setPadding(ui.dp(12), ui.dp(20), ui.dp(12), 0);
-        return f;
-    }
-
     // ------------------------------------------------------------------ modos
 
     private void showMode(int m, boolean animate) {
@@ -516,7 +517,8 @@ public final class MainActivity extends Activity {
         View show = m == MODE_LIST ? listView : tabsView;
         listView.setVisibility(m == MODE_LIST ? View.VISIBLE : View.GONE);
         if (tabsView != null) tabsView.setVisibility(m == MODE_TABS ? View.VISIBLE : View.GONE);
-        modeButton.setText(m == MODE_LIST ? "Ir a Pestañas" : "Ir a Lista");
+        modeButton.setImageResource(m == MODE_LIST ? R.drawable.ic_tabs : R.drawable.ic_list);
+        modeButton.setContentDescription(m == MODE_LIST ? "Cambiar a modo Pestañas" : "Cambiar a modo Lista");
 
         String manual = RateFormatter.editable(rates.get(Rates.MANUAL));
         EditText target = m == MODE_LIST ? manualListInput : manualTabInput;
@@ -536,7 +538,7 @@ public final class MainActivity extends Activity {
 
     private void renderRates() {
         for (int k = 0; k < Rates.COUNT; k++) {
-            if (cardRate[k] != null) cardRate[k].setText("Tasa: " + RateFormatter.format(rates.get(k)));
+            if (cardRate[k] != null) cardRate[k].setText(RateFormatter.format(rates.get(k)));
         }
         recalcList();
         if (tabsView != null) renderTabs();
@@ -549,15 +551,13 @@ public final class MainActivity extends Activity {
             double v = RateCalculator.convert(amount, rates.get(k), listToBs);
             cardValue[k] = v;
             cardResult[k].setText(Ui.amount(RateFormatter.format(v)));
-            if (badgeReset[k] == null) restoreBadge(k);
+            cardBadge[k].setText(listToBs ? "BS" : Ui.SYMBOLS[k]);
         }
     }
 
-    private void restoreBadge(int k) {
-        TextView b = cardBadge[k];
-        b.setText(listToBs ? "BS" : Ui.SYMBOLS[k]);
-        b.setTextColor(Ui.TEXT2);
-        b.setBackground(ui.rounded(Ui.SURFACE, 6, 0, 0));
+    private void setCopyIcon(int k, boolean copied) {
+        cardCopy[k].setImageResource(copied ? R.drawable.ic_check : R.drawable.ic_copy);
+        cardCopy[k].setImageTintList(ColorStateList.valueOf(copied ? Ui.GREEN : Ui.ICON_MUTED));
     }
 
     private void selectTab(int k) {
@@ -630,7 +630,7 @@ public final class MainActivity extends Activity {
         listToBs = !listToBs;
         listRotation += 180f;
         rotate(v, listRotation);
-        listLabel.setText(listToBs ? "Monto en Divisas" : "Monto en Bolívares");
+        listInput.setContentDescription(listToBs ? "Monto en Divisas" : "Monto en Bolívares");
         listBadge.setText(listToBs ? "DIVISAS" : "BS");
         recalcList();
     }
@@ -671,17 +671,23 @@ public final class MainActivity extends Activity {
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Tasas", value));
         confirm(card);
 
-        TextView b = cardBadge[k];
-        b.setText("COPIADO");
-        b.setTextColor(Ui.GREEN);
-        b.setBackground(ui.rounded(Ui.alpha(Ui.GREEN, 0x26), 6, 0, 0));
-        if (badgeReset[k] != null) main.removeCallbacks(badgeReset[k]);
+        setCopyIcon(k, true);
+        if (copyReset[k] != null) main.removeCallbacks(copyReset[k]);
         Runnable reset = () -> {
-            badgeReset[k] = null;
-            restoreBadge(k);
+            copyReset[k] = null;
+            setCopyIcon(k, false);
         };
-        badgeReset[k] = reset;
+        copyReset[k] = reset;
         main.postDelayed(reset, COPIED_MS);
+        card.announceForAccessibility("Copiado " + value);
+    }
+
+    /** El lápiz enfoca el campo de la tasa manual y abre el teclado. */
+    private void editManual() {
+        manualListInput.requestFocus();
+        manualListInput.setSelection(manualListInput.length());
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        if (imm != null) imm.showSoftInput(manualListInput, InputMethodManager.SHOW_IMPLICIT);
     }
 
     private void tick(View v) {
@@ -754,8 +760,8 @@ public final class MainActivity extends Activity {
 
     private void updateAge() {
         if (ageText == null) return;
-        String label = fetching ? "Actualizando…" : RateFormatter.ageLabel(System.currentTimeMillis(), rates.updatedAt);
-        ageText.setText(label);
+        // El punto amarillo pulsante ya indica la actualización: se mantiene la edad corta.
+        ageText.setText(RateFormatter.ageLabel(System.currentTimeMillis(), rates.updatedAt));
     }
 
     // ------------------------------------------------------------------ util

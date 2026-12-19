@@ -32,15 +32,15 @@ public final class RateFormatter {
         return formatted == null ? -1 : formatted.lastIndexOf(',');
     }
 
-    /** Microtexto de antigüedad: "Ahora", "Hace 5 min", "Hace 2 h", "Hace 3 d". */
+    /** Microtexto ultracorto de antigüedad: "Ahora", "5m", "2h", "3d" ("—" sin datos). */
     public static String ageLabel(long nowMs, long updatedMs) {
-        if (updatedMs <= 0) return "Sin datos";
+        if (updatedMs <= 0) return "—";
         long minutes = Math.max(0, nowMs - updatedMs) / 60_000L;
         if (minutes < 1) return "Ahora";
-        if (minutes < 60) return "Hace " + minutes + " min";
+        if (minutes < 60) return minutes + "m";
         long hours = minutes / 60;
-        if (hours < 24) return "Hace " + hours + " h";
-        return "Hace " + (hours / 24) + " d";
+        if (hours < 24) return hours + "h";
+        return (hours / 24) + "d";
     }
 
     private static String build(double value, boolean group) {

@@ -8,6 +8,7 @@ Conversor de divisas para Venezuela, ultra ligero y rápido: **BCV**, **Binance 
 - Carga inmediata desde caché (`SharedPreferences`) y actualización en paralelo:
   - `https://ve.dolarapi.com/v1/cotizaciones` → `promedio` de USD (BCV) y EUR.
   - `https://criptoya.com/api/binancep2p/USDT/VES/1` → `ask` (Binance P2P).
+- La edad de los datos junto al punto de estado se muestra en formato corto: `Ahora`, `5m`, `2h`, `3d`.
 
 ## Uso
 
@@ -15,9 +16,10 @@ Conversor de divisas para Venezuela, ultra ligero y rápido: **BCV**, **Binance 
 | --- | --- |
 | Tocar el punto de estado | Actualiza las tasas (amarillo = actualizando, verde = ok, rojo = sin conexión / caché) |
 | `↑↓` | Invierte el sentido (Divisas → Bs / Bs → Divisas) |
-| Tocar una tarjeta | Copia el resultado al portapapeles |
+| Tocar una tarjeta | Copia el resultado al portapapeles (el ícono de copiar pasa a ✓ verde) |
 | Chips `1 5 10 20 50 100` | Rellenan el monto |
-| `Ir a Pestañas` / `Ir a Lista` | Cambia entre los dos modos |
+| Píldora con ícono de pestañas / lista | Cambia entre los dos modos |
+| Lápiz de la tarjeta Manual | Edita la tasa personalizada |
 
 ## Estructura
 

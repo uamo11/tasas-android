@@ -19,6 +19,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -41,6 +42,13 @@ final class Ui {
     static final String[] TAB_NAMES = {"BCV", "Binance", "Euro", "Manual"};
     static final String[] SYMBOLS = {"USD", "USDT", "EUR", "USD"};
     static final int[] ICONS = {R.drawable.ic_bcv, R.drawable.ic_binance, R.drawable.ic_euro, R.drawable.ic_manual};
+    /** Tamaño del logo dentro del círculo de 40dp; los logos circulares lo ocupan entero. */
+    static final int[] ICON_DP = {40, 24, 40, 30};
+    static final boolean[] ICON_BG = {false, true, false, true};
+
+    static final int ICON_MUTED = 0xFF555555;
+    static final int CHIP_BG = 0xFF0C0C0C;
+    static final int CHIP_BORDER = 0xFF1A1A1A;
 
     static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     static final Typeface BOLD = Typeface.create("sans-serif", Typeface.BOLD);
@@ -129,6 +137,21 @@ final class Ui {
         return b;
     }
 
+    /** Badge de moneda con el color de acento de su tarjeta sobre un fondo translúcido. */
+    void accentBadge(TextView b, int accent) {
+        b.setTextColor(accent);
+        b.setBackground(rounded(alpha(accent, 0x1F), 6, 0, 0));
+    }
+
+    /** Ícono vectorial teñido. */
+    ImageView icon(int res, int tint) {
+        ImageView v = new ImageView(ctx);
+        v.setImageResource(res);
+        v.setImageTintList(ColorStateList.valueOf(tint));
+        v.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        return v;
+    }
+
     EditText amountInput(float sp, boolean bold) {
         EditText e = new EditText(ctx);
         e.setBackground(null);
@@ -150,13 +173,25 @@ final class Ui {
     }
 
     /** Píldora/chip con ripple. */
-    TextView pill(String s, float sp, float radiusDp, int bg) {
+    TextView pill(String s, float sp, float radiusDp, int bg, int border) {
         TextView t = text(s, sp, TEXT, MEDIUM);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(ripple(rounded(bg, radiusDp, BORDER, 1), radiusDp));
+        t.setBackground(ripple(rounded(bg, radiusDp, border, 1), radiusDp));
         t.setClickable(true);
         t.setFocusable(true);
         return t;
+    }
+
+    /** Botón píldora compacto con solo ícono. */
+    ImageView iconPill(int res, String description) {
+        ImageView b = icon(res, TEXT);
+        b.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        b.setPadding(dp(13), dp(7), dp(13), dp(7));
+        b.setBackground(ripple(rounded(SURFACE, 999, BORDER, 1), 999));
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setContentDescription(description);
+        return b;
     }
 
     /** Botón circular de intercambio con "anillo" negro para recortarse sobre las tarjetas. */

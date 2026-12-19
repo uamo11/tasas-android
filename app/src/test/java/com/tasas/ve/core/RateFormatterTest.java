@@ -69,13 +69,15 @@ public class RateFormatterTest {
     @Test
     public void ageLabel() {
         long now = 1_800_000_000_000L;
-        assertEquals("Sin datos", RateFormatter.ageLabel(now, 0));
+        assertEquals("—", RateFormatter.ageLabel(now, 0));
         assertEquals("Ahora", RateFormatter.ageLabel(now, now - 30_000));
         assertEquals("Ahora", RateFormatter.ageLabel(now, now + 60_000)); // reloj desfasado
-        assertEquals("Hace 1 min", RateFormatter.ageLabel(now, now - 60_000));
-        assertEquals("Hace 59 min", RateFormatter.ageLabel(now, now - 59 * 60_000));
-        assertEquals("Hace 1 h", RateFormatter.ageLabel(now, now - 60 * 60_000));
-        assertEquals("Hace 23 h", RateFormatter.ageLabel(now, now - 23 * 3_600_000L - 59 * 60_000));
-        assertEquals("Hace 2 d", RateFormatter.ageLabel(now, now - 48 * 3_600_000L));
+        assertEquals("1m", RateFormatter.ageLabel(now, now - 60_000));
+        assertEquals("5m", RateFormatter.ageLabel(now, now - 5 * 60_000 - 59_000));
+        assertEquals("59m", RateFormatter.ageLabel(now, now - 59 * 60_000));
+        assertEquals("1h", RateFormatter.ageLabel(now, now - 60 * 60_000));
+        assertEquals("2h", RateFormatter.ageLabel(now, now - 2 * 3_600_000L));
+        assertEquals("23h", RateFormatter.ageLabel(now, now - 23 * 3_600_000L - 59 * 60_000));
+        assertEquals("2d", RateFormatter.ageLabel(now, now - 48 * 3_600_000L));
     }
 }
