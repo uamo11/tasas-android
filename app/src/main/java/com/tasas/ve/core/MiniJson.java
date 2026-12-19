@@ -145,7 +145,7 @@ public final class MiniJson {
     private void ws() {
         while (i < s.length()) {
             char c = s.charAt(i);
-            if (c == ' ' || c == '\n' || c == '\r' || c == '\t' || c == '﻿') i++;
+            if (c == ' ' || c == '\n' || c == '\r' || c == '\t' || c == 0xFEFF) i++;
             else break;
         }
     }
