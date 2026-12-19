@@ -1,0 +1,25 @@
+# Firma (NUNCA commitear)
+*.jks
+*.p12
+*.keystore
+*.pem
+keystore.properties
+
+# Gradle / Android
+.gradle/
+build/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE / SO
+.idea/
+*.iml
+.vscode/
+.DS_Store

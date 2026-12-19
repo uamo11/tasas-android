@@ -1,0 +1,86 @@
+plugins {
+    id 'com.android.application'
+}
+
+// ---------------------------------------------------------------------------
+// Firma de release fija (PKCS12).
+// En CI se leen variables de entorno; en local, opcionalmente keystore.properties
+// (ignorado por git). Todas las releases usan SIEMPRE la misma llave para que
+// la app se pueda actualizar encima sin desinstalar.
+// ---------------------------------------------------------------------------
+def env = System.getenv()
+def ksProps = new Properties()
+def ksPropsFile = rootProject.file('keystore.properties')
+if (ksPropsFile.exists()) {
+    ksPropsFile.withInputStream { ksProps.load(it) }
+}
+def ksPath = env['KEYSTORE_FILE'] ?: ksProps.getProperty('storeFile')
+def hasReleaseSigning = ksPath != null && !ksPath.trim().isEmpty() && file(ksPath).exists()
+
+if (env['CI_REQUIRE_SIGNING'] == 'true' && !hasReleaseSigning) {
+    throw new GradleException('CI_REQUIRE_SIGNING=true pero no se encontró el keystore (KEYSTORE_FILE).')
+}
+
+def appVersionCode = Integer.parseInt(env['VERSION_CODE'] ?: '1')
+def appVersionName = env['VERSION_NAME'] ?: '1.0.0'
+
+android {
+    namespace 'com.tasas.ve'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.tasas.ve'
+        minSdk 24
+        targetSdk 35
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(ksPath)
+                storeType 'pkcs12'
+                storePassword env['KEYSTORE_PASSWORD'] ?: ksProps.getProperty('storePassword')
+                keyAlias env['KEY_ALIAS'] ?: ksProps.getProperty('keyAlias')
+                keyPassword env['KEY_PASSWORD'] ?: ksProps.getProperty('keyPassword')
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        warningsAsErrors false
+        checkReleaseBuilds false
+        disable 'OldTargetApi', 'GradleDependency', 'ExpiredTargetSdkVersion',
+                'SetTextI18n', 'HardcodedText', 'MipmapIcons'
+    }
+
+    dependenciesInfo {
+        includeInApk false
+        includeInBundle false
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rombos (P2P) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2.6L15.2,5.8L12,9L8.8,5.8z M12,15L15.2,18.2L12,21.4L8.8,18.2z M5.8,8.8L9,12L5.8,15.2L2.6,12z M18.2,8.8L21.4,12L18.2,15.2L15,12z M12,10L14,12L12,14L10,12z" />
+</vector>
