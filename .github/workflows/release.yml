@@ -110,7 +110,7 @@ jobs:
           # Con minSdk 24 apksigner omite v1 por defecto; se fuerza su verificación.
           "$APKSIGNER" verify --verbose --min-sdk-version 21 "$APK" | tee verify-v1.txt
           grep -q "Verified using v1 scheme (JAR signing): true" verify-v1.txt
-          CERT_SHA256="$(grep -m1 'certificate SHA-256 digest' verify.txt | awk -F': ' '{print $2}')"
+          CERT_SHA256="$(grep -m1 'certificate SHA-256 digest' verify.txt | awk '{print $NF}')"
           echo "CERT_SHA256=$CERT_SHA256" >> "$GITHUB_ENV"
           echo "Firma v1/v2/v3 verificada. Certificado SHA-256: $CERT_SHA256"
 
